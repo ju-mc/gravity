@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gravity — Risk prediction</title>
+<meta name="description" content="Gravity builds models to predict risk across interconnected industries like AI infrastructure.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030303;color:#fafafa;font-family:"Helvetica Neue",Arial,sans-serif}
+main{min-height:100svh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:clamp(24px,4vw,60px);padding-bottom:0;z-index:1}
+.brand{display:flex;gap:10px;align-items:center;font-size:29px;letter-spacing:-1.5px;font-weight:500}
+button{cursor:pointer;color:white;border:1px solid #494949;background:#080808;border-radius:50%;width:42px;height:42px;display:grid;place-items:center}
+button:hover{background:#242424}
+button:before{content:"";width:4px;height:12px;border-inline:2px solid}
+button[aria-label^=Play]:before{width:0;height:0;border:6px solid transparent;border-left:9px solid white;margin-right:-8px}
+figure{margin:0;flex:1;min-height:300px;position:relative}
+canvas{position:absolute;left:0;top:-12%;height:124%;width:100%}
+section{text-align:center;padding:0 22px clamp(48px,10svh,150px);position:relative;pointer-events:none}
+h1{font-weight:400;font-size:clamp(36px,4.05vw,82px);letter-spacing:-.055em;line-height:1.06;margin:0 auto;text-wrap:balance}
+p{max-width:52ch;margin:22px auto 0;color:#aaa;font-size:clamp(16px,1.27vw,22px);line-height:1.5;letter-spacing:-.015em;text-wrap:balance}
+@media(max-width:760px){h1{max-width:16ch}p{margin-top:16px}.brand{font-size:25px}section{padding-bottom:8svh}}
+</style>
+<main>
+<header><div class="brand"><svg width="35" height="35" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle r="16"/><g transform="rotate(36)"><ellipse rx="11" ry="16"/><ellipse rx="5" ry="16"/></g></svg>Gravity</div><button aria-label="Pause animation"></button></header>
+<figure aria-hidden="true"><canvas></canvas></figure>
+<section><h1>Understand the forces that shape the future</h1>
+<p>We're still building. Come back soon.</p></section>
+</main>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),button=document.querySelector('button')
+const {sin,cos,PI}=Math, tau=PI*2
+let time=0,last=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let seed=31
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+const dust=Array.from({length:4200},()=>[random()*tau,random(),random(),random()])
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2)
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h)
+ ctx.translate(w/2,h*.55);ctx.rotate(-.21)
+ const s=Math.min(w/2.26,h/1.68,580)
+ ctx.scale(s,s)
+ ctx.globalCompositeOperation='lighter'
+ ctx.fillStyle='white'
+ for(const [a,b,c,f] of dust){
+ let r=.23+1.28*b*b,u=a+time*.1/(.15+r)
+ ctx.globalAlpha=f*.65*(1-b)
+ let size=(.4+f*f*1.2)/s
+ ctx.fillRect(r*cos(u),r*.56*sin(u)+(c-.5)*b*.68,size,size)
+ }
+ ctx.globalAlpha=1
+ function line(i,count,ring){
+ ctx.beginPath()
+ for(let j=0;j<=count;j++){
+ const a=tau*(ring?j/count:i),v=ring?i:j/count
+ const r=.185+.86*v*v
+ const u=a+2.8*v+time*.13
+ const wave=sin(2*u-3*v+time)*.13+cos(3*u+v-time*.6)*.05
+ const x=r*cos(u),y=r*.51*sin(u)+(.23*Math.sin(v*PI*1.35)+wave*v)*(.6+.4*cos(u+.4))-.095
+ if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)
+ }
+ ctx.stroke()
+ }
+ ctx.lineWidth=.65/s
+ for(let i=0;i<125;i++){
+ let v=i/125
+ ctx.strokeStyle='rgba(235,241,255,'+(.45*(1-v**3)) +')'
+ line(v,240,true)
+ }
+ for(let i=0;i<260;i++){
+ ctx.strokeStyle='rgba(245,248,255,'+(.19+.16*cos(i*tau/260*5+time))+')'
+ line(i/260,90,false)
+ }
+}
+function frame(now){
+ if(!playing)return
+ if(now-last>=32){time+=Math.min(60,now-last)*.00032;last=now;draw()}
+ requestAnimationFrame(frame)
+}
+function update(){button.setAttribute('aria-label',(playing?'Pause':'Play')+' animation');if(playing)requestAnimationFrame(frame)}
+button.onclick=()=>{playing=!playing;update()}
+new ResizeObserver(draw).observe(canvas)
+update()
+</script>
+</html>
